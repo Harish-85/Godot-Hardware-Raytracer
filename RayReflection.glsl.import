@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dskiodkioles2"
+path="res://.godot/imported/RayReflection.glsl-39c3e6813185936fd41caa2634e1ef6d.res"
+
+[deps]
+
+source_file="res://RayReflection.glsl"
+dest_files=["res://.godot/imported/RayReflection.glsl-39c3e6813185936fd41caa2634e1ef6d.res"]
+
+[params]
+

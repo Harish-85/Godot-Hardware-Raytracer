@@ -1,0 +1,14 @@
+<Project Sdk="Godot.NET.Sdk/4.7.0">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework Condition=" '$(GodotTargetPlatform)' == 'android' ">net9.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+    <ItemGroup>
+        <None Include="**\*.tscn;**\*.tres;**\*.gdshader;**\*.gd;**\*.json;**\*.cfg;**\*.png;**\*.wav;**\*.ogg"
+              Exclude=".godot\**;bin\**;obj\**" />
+    </ItemGroup>
+    <ItemGroup>
+      <Content Include="RayReflection.glsl" />
+    </ItemGroup>
+</Project>

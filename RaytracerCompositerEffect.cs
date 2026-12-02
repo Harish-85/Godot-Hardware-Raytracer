@@ -19,6 +19,14 @@ public struct MeshGeometryData {
     public Rid NormalTexture;
     public Rid RoughnessTexture;
 }
+[StructLayout(LayoutKind.Sequential)]
+struct MeshData {
+    public uint indexBuffOffset;
+    public uint uvOffset;
+    public float metallic, roughness;
+    public Vector3 color;
+    public uint padding;
+}
 
 [Tool]
 [GlobalClass]
@@ -122,12 +130,7 @@ public partial class RaytracerCompositerEffect : CompositorEffect {
     List<float> uvs = new List<float>();
     List<uint> indices = new List<uint>();
 
-    [StructLayout(LayoutKind.Sequential)]
-    struct MeshData {
-        public uint indexBuffOffset;
-        public uint uvOffset;
-        uint pad0, pad1;
-    }
+
 
     List<MeshData> _gpuMeshBuffers = new List<MeshData>();
 
@@ -172,6 +175,10 @@ public partial class RaytracerCompositerEffect : CompositorEffect {
             {
                 indexBuffOffset = (uint)indexOffset, 
                 uvOffset = (uint)uvOffset,
+                metallic =  mesh.MaterialParams.Metallic,
+                roughness = mesh.MaterialParams.Roughness,
+                color = mesh.MaterialParams.Albedo,
+                padding = 0
             };
 
             _gpuMeshBuffers.Add( mData);
@@ -184,7 +191,7 @@ public partial class RaytracerCompositerEffect : CompositorEffect {
         
         _indexBufferId = _rd.StorageBufferCreate( (uint)(sizeof(uint) * indices.Count), indexByteArr.ToArray() );
         _uvBufferId = _rd.StorageBufferCreate( (uint)(sizeof(float) * uvs.Count), uvByteArr.ToArray() );
-        _meshDataBufferId = _rd.StorageBufferCreate( (uint)(16 * _gpuMeshBuffers.Count), meshDataByteArr.ToArray() );
+        _meshDataBufferId = _rd.StorageBufferCreate( (uint)(32 * _gpuMeshBuffers.Count), meshDataByteArr.ToArray() );
         
     }
     
@@ -325,30 +332,48 @@ public partial class RaytracerCompositerEffect : CompositorEffect {
         Rid samplerRid = _rd.SamplerCreate(samplerState);
         
         RDUniform albedos = new RDUniform();
+        RDUniform metallics = new RDUniform();
+        RDUniform roughnesss = new RDUniform();
+        
         albedos.SetUniformType( RenderingDevice.UniformType.SamplerWithTexture);
+        metallics.SetUniformType( RenderingDevice.UniformType.SamplerWithTexture);
+        roughnesss.SetUniformType( RenderingDevice.UniformType.SamplerWithTexture);
+        
         albedos.Binding = 4;
+        metallics.Binding = 8;
+        roughnesss.Binding = 9;
 
         int count = 0;
-        int maxCount = 10;
+        int maxCount = 100;
         foreach (var item in _meshInstanceList) {
             
             if( count++ > maxCount) break;
 
             var material = item.MaterialParams;
             
-            
-            
             albedos.AddId(samplerRid);
             albedos.AddId(material.AlbedoMap);
+            
+            metallics.AddId(samplerRid);
+            metallics.AddId(material.MetallicMap);
+            
+            roughnesss.AddId(samplerRid);
+            roughnesss.AddId(material.RoughnessMap);
             
         }
 
         while (count++ < maxCount) {
             albedos.AddId(samplerRid);
             albedos.AddId(GetFallbackTexture());
+            metallics.AddId(samplerRid);
+            metallics.AddId(GetFallbackTexture());
+            roughnesss.AddId(samplerRid);
+            roughnesss.AddId(GetFallbackTexture());
         }
         
         uniforms.Add(albedos);
+        uniforms.Add(metallics);
+        uniforms.Add(roughnesss);
         
    
         

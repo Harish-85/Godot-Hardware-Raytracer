@@ -5,11 +5,42 @@ using Godot;
 
 [GlobalClass]
 public partial class RaytracedMeshInstance : MeshInstance3D {
-    [Export(PropertyHint.File, "*.glsl")]
-    private string _raytracedShader;
-
+    bool _isDirty = true;
+    
+    Vector3 _lastPosition;
+    Vector3 _lastScale;
+    Vector3 _lastRotation;
+    
     public override void _Ready() {
+        _lastPosition = Position;
+        _lastScale = Scale;
+        _lastRotation = Rotation;
         
+    }
+
+    public bool ConsumeDirtyFlag() {
+
+        bool changed = false;
+        if (!ApproximatelyEqual(_lastPosition, Position)) {
+            _lastPosition = Position;
+            changed = true;
+        }
+        if( !ApproximatelyEqual(_lastScale, Scale)) {
+            _lastScale = Scale;
+            changed = true;
+        }
+        if (!ApproximatelyEqual(_lastRotation, Rotation)) {
+            _lastRotation = Rotation;
+            changed = true;
+        }
+        return changed;
+    }
+
+    private bool ApproximatelyEqual(Vector3 a, Vector3 b, float epsilon = 0.000001f) {
+        
+        return Mathf.IsEqualApprox( a.X,b.X,epsilon) && 
+               Mathf.IsEqualApprox( a.Y,b.Y,epsilon) &&
+               Mathf.IsEqualApprox( a.Z,b.Z,epsilon);
     }
 
     public MeshGeometryData GetMeshData() {
@@ -40,11 +71,5 @@ public partial class RaytracedMeshInstance : MeshInstance3D {
         return geometryData;
     }
 
-    public RDShaderSpirV GetCompiledShader() {
-        var shaderFile = GD.Load<RDShaderFile>(_raytracedShader);
 
-        RDShaderSpirV spirV = shaderFile.GetSpirV();
-        
-        return spirV;
-    }
 }
